@@ -1,0 +1,17 @@
+{
+  "features": [
+    "ECG_Mean",
+    "ECG_Std",
+    "ECG_Max",
+    "ECG_Min",
+    "EDA_Mean",
+    "EDA_Std",
+    "EDA_Max",
+    "EDA_Min"
+  ],
+  "calibration_windows": 12,
+  "seed": 42,
+  "training_windows_all": 5504,
+  "training_windows_demo": 5139,
+  "note": "Pickles require the scikit-learn version in requirements.txt."
+}
