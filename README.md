@@ -6,12 +6,12 @@ An end-to-end biomedical machine learning and deep learning pipeline built on **
 
 ## Project Overview
 
-* **Domain:** Biomedical Signal Processing, Affective Computing & Wearable Health Telemetry
-* **Data Source:** WESAD Benchmark Dataset (Schmidt et al., *ACM ICMI 2018*) — synchronized multimodal physiological recordings across $15$ valid human subjects (`S2`–`S17`, excluding `S1` and `S12` due to hardware sensor malfunctions).
-* **Core Modalities:** Chest-worn RespiBAN Electrocardiogram (`ECG`) and Electrodermal Activity (`EDA`) sampled at $700\text{ Hz}$.
-* **Platform & Tech Stack:** Python 3.10+, PyTorch, Scikit-Learn, NumPy, Pandas, Matplotlib, Seaborn, Google Colaboratory, LaTeX.
-* **Course & Track:** Artificial Intelligence — Semester Project (Track A: Biosignal Processing & Model Evaluation, Phases 1–6 Complete)
-* **Project Team / Group ID:** `F26-02` (FAST-NUCES Lahore)
+- **Domain:** Biomedical Signal Processing, Affective Computing & Wearable Health Telemetry
+- **Data Source:** WESAD Benchmark Dataset (Schmidt et al., *ACM ICMI 2018*) — synchronized multimodal physiological recordings across $15$ valid human subjects (`S2`–`S17`, excluding `S1` and `S12` due to hardware sensor malfunctions).
+- **Core Modalities:** Chest-worn RespiBAN Electrocardiogram (`ECG`) and Electrodermal Activity (`EDA`) sampled at $700\text{ Hz}$.
+- **Platform & Tech Stack:** Python 3.10+, PyTorch, Scikit-Learn, NumPy, Pandas, Matplotlib, Seaborn, Google Colaboratory, LaTeX.
+- **Course & Track:** Artificial Intelligence — Semester Project (Track A: Biosignal Processing & Model Evaluation, Phases 1–6 Complete)
+- **Project Team / Group ID:** `F26-02` (FAST-NUCES Lahore)
 
 ---
 
@@ -172,19 +172,19 @@ Evaluating isolated modalities under full Leave-One-Subject-Out cross-validation
 ## Granular Error Analysis & Theoretical Insights
 
 ### 1. Case Study A: Pure Tonic Baseline Shift (`Subject S7`)
-* **Observation:** In uncalibrated LOSO testing, all three classifiers achieved exactly **$35.07\%$ accuracy** on `S7` ($\text{TN}=0, \text{FP}=237, \text{FN}=0, \text{TP}=128$), predicting `Stressed` for $100\%$ of windows—yet `S7`'s ROC-AUC was **$0.999$ (RF)** and **$1.000$ (CNN/LR)**.
-* **Root Cause:** `S7` exhibits an elevated resting skin conductance ($\text{EDA}_{\text{Mean}}$) higher than the stressed states of other participants. Consequently, the model ranked `S7`'s stress progression with near-perfect precision, but every sample exceeded the global population probability threshold ($P \ge 0.50$).
-* **Resolution:** Subtracting S7's own **$60\text{-second}$ resting mean** realigns the baseline offset without using any stress labels, restoring accuracy to **$99.7\%$** (RF, LOSO). Full-session z-scoring gives $97.3\%$ (RF) and $100\%$ (CNN, LR).
-* **Limits of calibration:** it lowers accuracy for 5 of 15 subjects (S3, S6, S8, S9, S15; S6 falls from $89.6\%$ to $51.6\%$), so it must be validated per user.
+- **Observation:** In uncalibrated LOSO testing, all three classifiers achieved exactly **$35.07\%$ accuracy** on `S7` ($\text{TN}=0, \text{FP}=237, \text{FN}=0, \text{TP}=128$), predicting `Stressed` for $100\%$ of windows—yet `S7`'s ROC-AUC was **$0.999$ (RF)** and **$1.000$ (CNN/LR)**.
+- **Root Cause:** `S7` exhibits an elevated resting skin conductance ($\text{EDA}_{\text{Mean}}$) higher than the stressed states of other participants. Consequently, the model ranked `S7`'s stress progression with near-perfect precision, but every sample exceeded the global population probability threshold ($P \ge 0.50$).
+- **Resolution:** Subtracting S7's own **$60\text{-second}$ resting mean** realigns the baseline offset without using any stress labels, restoring accuracy to **$99.7\%$** (RF, LOSO). Full-session z-scoring gives $97.3\%$ (RF) and $100\%$ (CNN, LR).
+- **Limits of calibration:** it lowers accuracy for 5 of 15 subjects (S3, S6, S8, S9, S15; S6 falls from $89.6\%$ to $51.6\%$), so it must be validated per user.
 
 ### 2. Case Study B: Weak or Reversed Electrodermal Response (`Subjects S2, S8, S14`)
-* **Observation:** `S2` yielded $44.73\%$ accuracy (RF) with ROC-AUC $0.415$ (all three models have AUC $<0.5$ on S2) and stays weak after normalisation ($51.3\%$ with full-session z-score, $63.4\%$ with 60 s calibration).
-* **Evidence:** S2's mean EDA is *lower* under stress than at rest ($2.06 \to 1.79\ \mu\text{S}$), the opposite direction from the rest of the cohort. `S8` ($3.87 \to 3.84$) and `S14` ($2.81 \to 2.97$) show almost no EDA change between states.
-* **Interpretation (hypothesis):** these subjects may be electrodermal non-responders, so the relationship learned from the other 14 people points the wrong way or carries no signal. With only summary statistics we cannot say whether the cause is physiological or related to the recording.
+- **Observation:** `S2` yielded $44.73\%$ accuracy (RF) with ROC-AUC $0.415$ (all three models have AUC $<0.5$ on S2) and stays weak after normalisation ($51.3\%$ with full-session z-score, $63.4\%$ with 60 s calibration).
+- **Evidence:** S2's mean EDA is *lower* under stress than at rest ($2.06 \to 1.79\ \mu\text{S}$), the opposite direction from the rest of the cohort. `S8` ($3.87 \to 3.84$) and `S14` ($2.81 \to 2.97$) show almost no EDA change between states.
+- **Interpretation (hypothesis):** these subjects may be electrodermal non-responders, so the relationship learned from the other 14 people points the wrong way or carries no signal. With only summary statistics we cannot say whether the cause is physiological or related to the recording.
 
 ### 3. Autonomic Nervous System (ANS) Complementarity
-* **Sympathetic Specificity of `EDA`:** Eccrine sweat glands are innervated exclusively by sympathetic cholinergic fibers, making `EDA` a pure measure of sympathetic arousal ($\text{AUC} = 0.779$ standalone) but vulnerable to inter-individual skin hydration offsets.
-* **`ECG`:** Cardiac activity reflects both sympathetic and parasympathetic influence. Standalone, ECG gives higher accuracy ($71.0\%$) but lower AUC ($0.743$) than EDA, and the two together are best. Note that our ECG features are amplitude statistics of the raw signal, not heart rate or HRV, so the cardiac explanation is not tested directly.
+- **Sympathetic Specificity of `EDA`:** Eccrine sweat glands are innervated exclusively by sympathetic cholinergic fibers, making `EDA` a pure measure of sympathetic arousal ($\text{AUC} = 0.779$ standalone) but vulnerable to inter-individual skin hydration offsets.
+- **`ECG`:** Cardiac activity reflects both sympathetic and parasympathetic influence. Standalone, ECG gives higher accuracy ($71.0\%$) but lower AUC ($0.743$) than EDA, and the two together are best. Note that our ECG features are amplitude statistics of the raw signal, not heart rate or HRV, so the cardiac explanation is not tested directly.
 
 ### 4. Tree Ensembles versus 1D-CNN on Windowed Summaries
 No model family is clearly superior. RF has the best pooled LOSO F1 ($0.694$ vs. $0.630$ for the CNN) and AUC, the CNN has the best mean per-subject AUC ($0.884$) and the best four-subject holdout score, and logistic regression has the highest LOSO accuracy ($76.8\%$). One plausible reason that convolutions give no clear advantage is that the $8$ summary statistics have no natural neighbouring order, but we did not test this.
@@ -203,11 +203,10 @@ No model family is clearly superior. RF has the best pooled LOSO F1 ($0.694$ vs.
 
 ---
 
-
-
 ## Repository Layout
 
-```
+```text
+app.py                                Optional Streamlit simulated stress monitor GUI
 rawdata/WESAD_ML_Ready_Features.csv   Master feature table (5,504 windows x 10 columns)
 rawdata/phase4_outputs/               Phase 4 tables and figures
 rawdata/Phase5_output/                Phase 5 figures and per-subject CSV
@@ -234,6 +233,7 @@ git clone https://github.com/ahmykhan/WESAD-Stress-Classification.git
 cd WESAD-Stress-Classification
 pip install -r requirements.txt
 ```
+*(Optional: install `streamlit` if you plan to launch `app.py`.)*
 
 ### 2. (Optional) Rebuild the feature CSV from the raw WESAD data
 The ready-made `rawdata/WESAD_ML_Ready_Features.csv` is included, so this step is only needed to regenerate it. Download WESAD from the dataset authors (see the reference below, about 13 GB), then open `Scripts/AI_project.ipynb` and set `drive_path` to the folder that contains `S2 ... S17` (the notebook currently points to a Google Drive path).
@@ -261,6 +261,11 @@ python Scripts/cnn_seed_study.py rawdata/WESAD_ML_Ready_Features.csv rawdata/pha
 ```
 The demo uses models trained **without** S7 and prints accuracy before and after calibration (about 36% -> 100%), and saves `demo_output/demo_S7.png`.
 
+*(Optional) Interactive Streamlit monitor:*
+```bash
+streamlit run app.py
+```
+
 Loading the saved scikit-learn `.pkl` files requires the scikit-learn version in `requirements.txt`; with another version, re-run `train_and_save_models.py`.
 
 ### Saved models
@@ -274,24 +279,22 @@ Loading the saved scikit-learn `.pkl` files requires the scikit-learn version in
 
 These models are trained on all (or all but S7) subjects for demonstration; the reported accuracies come from leave-one-subject-out evaluation, not from these files.
 
-
-
 ## Known Limitations
-* Only 15 subjects, so per-subject accuracy has a large spread and model differences are not statistically established.
-* Features are summary statistics of the raw ECG and EDA. No heart rate, HRV or tonic/phasic EDA decomposition is used.
-* No demographic data is available, so only subject-level variation (not demographic fairness) is audited.
-* The 60-second calibration assumes the user rests during the first minute and hurts 5 of 15 subjects.
-* The CNN result on a random split varies with the random seed.
+- Only 15 subjects, so per-subject accuracy has a large spread and model differences are not statistically established.
+- Features are summary statistics of the raw ECG and EDA. No heart rate, HRV or tonic/phasic EDA decomposition is used.
+- No demographic data is available, so only subject-level variation (not demographic fairness) is audited.
+- The 60-second calibration assumes the user rests during the first minute and hurts 5 of 15 subjects.
+- The CNN result on a random split varies with the random seed.
 
 ---
 
 ## Data Governance, Privacy & Biomedical Scope
 
-* **Subject De-Identification:** All physiological records utilize anonymized participant identifiers (`S2`–`S17`) in strict adherence to the original WESAD ethics protocol; no personally identifiable information (PII), facial video, or raw audio streams are stored in this repository.
-* **Non-Diagnostic Research Scope:** This software system is developed strictly for academic research and affective computing benchmarking. It is not a certified medical device and is not intended for clinical psychiatric diagnosis.
+- **Subject De-Identification:** All physiological records utilize anonymized participant identifiers (`S2`–`S17`) in strict adherence to the original WESAD ethics protocol; no personally identifiable information (PII), facial video, or raw audio streams are stored in this repository.
+- **Non-Diagnostic Research Scope:** This software system is developed strictly for academic research and affective computing benchmarking. It is not a certified medical device and is not intended for clinical psychiatric diagnosis.
 
 ---
 
 ## Primary Reference
 
-* Schmidt, P., Reiss, A., Duerichen, R., Marberger, C., & Van Laerhoven, K. (2018). *Introducing WESAD, a Multimodal Dataset for Wearable Stress and Affect Detection.* In Proceedings of the 20th ACM International Conference on Multimodal Interaction (ICMI '18), Boulder, CO, USA, pp. 400–408. DOI: `10.1145/3242969.3242985`.
+- Schmidt, P., Reiss, A., Duerichen, R., Marberger, C., & Van Laerhoven, K. (2018). *Introducing WESAD, a Multimodal Dataset for Wearable Stress and Affect Detection.* In Proceedings of the 20th ACM International Conference on Multimodal Interaction (ICMI '18), Boulder, CO, USA, pp. 400–408. DOI: `10.1145/3242969.3242985`.
