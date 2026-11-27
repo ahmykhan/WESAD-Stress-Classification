@@ -274,8 +274,7 @@ Loading the saved scikit-learn `.pkl` files requires the scikit-learn version in
 
 These models are trained on all (or all but S7) subjects for demonstration; the reported accuracies come from leave-one-subject-out evaluation, not from these files.
 
-## Demo Video
-Video link: **TODO: add the link here before submission**
+
 
 ## Known Limitations
 * Only 15 subjects, so per-subject accuracy has a large spread and model differences are not statistically established.
